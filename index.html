@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Position Size Calculator</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: transparent; margin: 0; padding: 10px; display: flex; justify-content: center; }
+  .calc-box {
+    background: #d8e1eb;
+    border: 1px solid #b8c4d1;
+    border-radius: 6px;
+    padding: 18px;
+    width: 100%;
+    max-width: 380px;
+    color: #1f2937;
+  }
+  .field { margin-bottom: 13px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #111827; }
+  select, input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #9ca3af;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #e5ebf2;
+    color: #111827;
+    outline: none;
+  }
+  input:focus, select:focus { background: #ffffff; border-color: #2563eb; }
+  input[readonly] { background: #cfd8e3; color: #374151; cursor: not-allowed; }
+  .risk-row { display: flex; gap: 8px; }
+  .risk-row input { flex: 2; }
+  .risk-row select { flex: 1; }
+  .btn-group { display: flex; gap: 10px; margin-top: 16px; }
+  button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-calc { background: #111827; color: #ffffff; }
+  .btn-calc:hover { background: #374151; }
+  .btn-reset { background: #9ca3af; color: #111827; max-width: 85px; }
+  .btn-reset:hover { background: #6b7280; color: #fff; }
+  .results {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #b8c4d1;
+    display: none;
+  }
+  .res-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 14px; }
+  .res-val { font-weight: 700; font-size: 16px; color: #0f172a; }
+  .rate-note { font-size: 11px; color: #4b5563; text-align: right; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="calc-box">
+  <div class="field">
+    <label>Instrument</label>
+    <select id="pair" onchange="updatePairSpecs()">
+      <optgroup label="Majors">
+        <option value="EUR/USD">EUR/USD</option>
+        <option value="GBP/USD">GBP/USD</option>
+        <option value="USD/JPY">USD/JPY</option>
+        <option value="USD/CHF">USD/CHF</option>
+        <option value="USD/CAD">USD/CAD</option>
+        <option value="AUD/USD">AUD/USD</option>
+        <option value="NZD/USD">NZD/USD</option>
+      </optgroup>
+      <optgroup label="Minors / Crosses">
+        <option value="EUR/GBP">EUR/GBP</option>
+        <option value="EUR/JPY">EUR/JPY</option>
+        <option value="EUR/AUD">EUR/AUD</option>
+        <option value="EUR/CAD">EUR/CAD</option>
+        <option value="EUR/CHF">EUR/CHF</option>
+        <option value="EUR/NZD">EUR/NZD</option>
+        <option value="GBP/JPY">GBP/JPY</option>
+        <option value="GBP/AUD">GBP/AUD</option>
+        <option value="GBP/CAD">GBP/CAD</option>
+        <option value="GBP/CHF">GBP/CHF</option>
+        <option value="GBP/NZD">GBP/NZD</option>
+        <option value="AUD/JPY">AUD/JPY</option>
+        <option value="AUD/CAD">AUD/CAD</option>
+        <option value="AUD/CHF">AUD/CHF</option>
+        <option value="AUD/NZD">AUD/NZD</option>
+        <option value="CAD/JPY">CAD/JPY</option>
+        <option value="CAD/CHF">CAD/CHF</option>
+        <option value="CHF/JPY">CHF/JPY</option>
+        <option value="NZD/JPY">NZD/JPY</option>
+        <option value="NZD/CAD">NZD/CAD</option>
+        <option value="NZD/CHF">NZD/CHF</option>
+      </optgroup>
+      <optgroup label="Exotics">
+        <option value="USD/INR">USD/INR</option>
+        <option value="USD/SGD">USD/SGD</option>
+        <option value="USD/HKD">USD/HKD</option>
+        <option value="USD/ZAR">USD/ZAR</option>
+        <option value="USD/MXN">USD/MXN</option>
+        <option value="USD/TRY">USD/TRY</option>
+        <option value="EUR/TRY">EUR/TRY</option>
+        <option value="USD/SEK">USD/SEK</option>
+        <option value="USD/NOK">USD/NOK</option>
+      </optgroup>
+      <optgroup label="Metals & Commodities">
+        <option value="XAU/USD">XAU/USD (Gold)</option>
+        <option value="XAG/USD">XAG/USD (Silver)</option>
+        <option value="USOIL">USOIL (WTI Crude)</option>
+      </optgroup>
+      <optgroup label="Indices & Crypto">
+        <option value="NAS100">NAS100 (US100)</option>
+        <option value="US30">US30 (Dow Jones)</option>
+        <option value="SPX500">SPX500 (S&P 500)</option>
+        <option value="GER40">GER40 (DAX)</option>
+        <option value="BTC/USD">BTC/USD (Bitcoin)</option>
+        <option value="ETH/USD">ETH/USD (Ethereum)</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Deposit currency</label>
+    <select id="currency">
+      <option value="USD">US Dollar ($)</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Stop loss (pips)</label>
+    <input type="number" id="sl" placeholder="" step="any" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label>Account Balance</label>
+    <input type="number" id="balance" placeholder="" step="any" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label id="pip-label">EUR/USD 1 Pip Size</label>
+    <input type="text" id="pipSize" value="0.0001" readonly>
+  </div>
+
+  <div class="field">
+    <label>Risk</label>
+    <div class="risk-row">
+      <input type="number" id="risk" placeholder="" step="any" autocomplete="off">
+      <select id="riskType">
+        <option value="percent">%</option>
+        <option value="money">$</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Contract size (Units per Lot)</label>
+    <input type="text" id="contractSize" value="100000" readonly>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-calc" onclick="calculate()">Calculate</button>
+    <button class="btn-reset" onclick="resetFields()">Clear</button>
+  </div>
+
+  <div class="results" id="results">
+    <div class="res-row"><span>Money at Risk:</span> <span class="res-val" id="res-money">$0.00</span></div>
+    <div class="res-row"><span>Standard Lots:</span> <span class="res-val" id="res-lots">0.00</span></div>
+    <div class="res-row"><span>Units:</span> <span class="res-val" id="res-units">0</span></div>
+    <div class="rate-note" id="rate-status"></div>
+  </div>
+</div>
+
+<script>
+  // Fallback USD conversion rates (1 USD = X Currency)
+  let usdRates = {
+    USD: 1, EUR: 0.92, GBP: 0.79, JPY: 151.5, CHF: 0.88, CAD: 1.39, AUD: 1.54, NZD: 1.69,
+    INR: 84.5, SGD: 1.34, HKD: 7.78, ZAR: 18.1, MXN: 20.2, TRY: 34.8, SEK: 10.9, NOK: 11.1
+  };
+  let rateSource = "Standard fallback rates";
+
+  // Fetch live exchange rates
+  fetch('https://open.er-api.com/v6/latest/USD')
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.rates) {
+        usdRates = data.rates;
+        rateSource = "Live market rates";
+      }
+    })
+    .catch(() => {});
+
+  // Gold (XAU/USD) set to 0.1 pip size ($10 per standard lot per pip)
+  const specialSpecs = {
+    "XAU/USD": { pip: 0.1, contract: 100, pipVal: 10 },
+    "XAG/USD": { pip: 0.001, contract: 5000, pipVal: 5 },
+    "USOIL":   { pip: 0.01, contract: 100, pipVal: 1 },
+    "NAS100":  { pip: 1, contract: 1, pipVal: 1 },
+    "US30":    { pip: 1, contract: 1, pipVal: 1 },
+    "SPX500":  { pip: 1, contract: 1, pipVal: 1 },
+    "GER40":   { pip: 1, contract: 1, pipVal: 1.08 },
+    "BTC/USD": { pip: 1, contract: 1, pipVal: 1 },
+    "ETH/USD": { pip: 0.1, contract: 1, pipVal: 0.1 }
+  };
+
+  function getPairInfo(pair) {
+    if (specialSpecs[pair]) return specialSpecs[pair];
+    const [base, quote] = pair.split('/');
+    const pip = (quote === 'JPY') ? 0.01 : 0.0001;
+    const contract = 100000;
+    const pipVal = (contract * pip) / (usdRates[quote] || 1);
+    return { pip, contract, pipVal };
+  }
+
+  function updatePairSpecs() {
+    const pair = document.getElementById('pair').value;
+    const info = getPairInfo(pair);
+    document.getElementById('pip-label').innerText = pair + ' 1 Pip Size';
+    document.getElementById('pipSize').value = info.pip;
+    document.getElementById('contractSize').value = info.contract;
+  }
+
+  function calculate() {
+    const sl = parseFloat(document.getElementById('sl').value);
+    const balance = parseFloat(document.getElementById('balance').value);
+    const risk = parseFloat(document.getElementById('risk').value);
+    const riskType = document.getElementById('riskType').value;
+    const pair = document.getElementById('pair').value;
+    const info = getPairInfo(pair);
+
+    if (!sl || sl <= 0 || !risk || risk <= 0) {
+      alert("Please enter valid Stop Loss and Risk values.");
+      return;
+    }
+
+    let moneyRisk = 0;
+    if (riskType === 'percent') {
+      if (!balance || balance <= 0) {
+        alert("Please enter Account Balance.");
+        return;
+      }
+      moneyRisk = balance * (risk / 100);
+    } else {
+      moneyRisk = risk;
+    }
+
+    const lots = moneyRisk / (sl * info.pipVal);
+    const units = Math.round(lots * info.contract);
+
+    document.getElementById('res-money').innerText = '$' + moneyRisk.toFixed(2);
+    document.getElementById('res-lots').innerText = lots.toFixed(2);
+    document.getElementById('res-units').innerText = units.toLocaleString();
+    document.getElementById('rate-status').innerText = rateSource;
+    document.getElementById('results').style.display = 'block';
+  }
+
+  function resetFields() {
+    document.getElementById('sl').value = '';
+    document.getElementById('balance').value = '';
+    document.getElementById('risk').value = '';
+    document.getElementById('results').style.display = 'none';
+  }
+
+  window.onload = function() {
+    resetFields();
+    updatePairSpecs();
+  };
+</script>
+</body>
+</html>
