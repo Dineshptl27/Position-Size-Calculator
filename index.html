@@ -167,7 +167,7 @@
   </div>
 
   <div class="results" id="results">
-    <div class="res-row"><span>Money at Risk:</span> <span class="res-val" id="res-money">$0.00</span></div>
+    <div class="res-row"><span id="res-risk-label">Money at Risk:</span> <span class="res-val" id="res-risk-val">$0.00</span></div>
     <div class="res-row"><span>Standard Lots:</span> <span class="res-val" id="res-lots">0.00</span></div>
     <div class="res-row"><span>Units:</span> <span class="res-val" id="res-units">0</span></div>
     <div class="rate-note" id="rate-status"></div>
@@ -175,14 +175,12 @@
 </div>
 
 <script>
-  // Fallback USD conversion rates (1 USD = X Currency)
   let usdRates = {
     USD: 1, EUR: 0.92, GBP: 0.79, JPY: 151.5, CHF: 0.88, CAD: 1.39, AUD: 1.54, NZD: 1.69,
     INR: 84.5, SGD: 1.34, HKD: 7.78, ZAR: 18.1, MXN: 20.2, TRY: 34.8, SEK: 10.9, NOK: 11.1
   };
   let rateSource = "Standard fallback rates";
 
-  // Fetch live exchange rates
   fetch('https://open.er-api.com/v6/latest/USD')
     .then(res => res.json())
     .then(data => {
@@ -193,7 +191,6 @@
     })
     .catch(() => {});
 
-  // Gold (XAU/USD) set to 0.1 pip size ($10 per standard lot per pip)
   const specialSpecs = {
     "XAU/USD": { pip: 0.01, contract: 100, pipVal: 1 },
     "XAG/USD": { pip: 0.001, contract: 5000, pipVal: 5 },
@@ -243,14 +240,22 @@
         return;
       }
       moneyRisk = balance * (risk / 100);
+      document.getElementById('res-risk-label').innerText = 'Money at Risk:';
+      document.getElementById('res-risk-val').innerText = '$' + moneyRisk.toFixed(2);
     } else {
       moneyRisk = risk;
+      document.getElementById('res-risk-label').innerText = 'Risk (%):';
+      if (balance && balance > 0) {
+        const riskPct = (moneyRisk / balance) * 100;
+        document.getElementById('res-risk-val').innerText = riskPct.toFixed(2) + '%';
+      } else {
+        document.getElementById('res-risk-val').innerText = 'Enter Balance';
+      }
     }
 
     const lots = moneyRisk / (sl * info.pipVal);
     const units = Math.round(lots * info.contract);
 
-    document.getElementById('res-money').innerText = '$' + moneyRisk.toFixed(2);
     document.getElementById('res-lots').innerText = lots.toFixed(2);
     document.getElementById('res-units').innerText = units.toLocaleString();
     document.getElementById('rate-status').innerText = rateSource;
