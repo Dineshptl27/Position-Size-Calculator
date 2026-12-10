@@ -131,18 +131,8 @@
   </div>
 
   <div class="field">
-    <label>Stop loss (pips)</label>
-    <input type="number" id="sl" placeholder="" step="any" autocomplete="off">
-  </div>
-
-  <div class="field">
     <label>Account Balance</label>
     <input type="number" id="balance" placeholder="" step="any" autocomplete="off">
-  </div>
-
-  <div class="field">
-    <label id="pip-label">EUR/USD 1 Pip Size</label>
-    <input type="text" id="pipSize" value="0.0001" readonly>
   </div>
 
   <div class="field">
@@ -154,6 +144,16 @@
         <option value="money">$</option>
       </select>
     </div>
+  </div>
+
+  <div class="field">
+    <label>Stop loss (pips)</label>
+    <input type="number" id="sl" placeholder="" step="any" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label id="pip-label">EUR/USD 1 Pip Size</label>
+    <input type="text" id="pipSize" value="0.0001" readonly>
   </div>
 
   <div class="field">
@@ -263,9 +263,9 @@
   }
 
   function resetFields() {
-    document.getElementById('sl').value = '';
     document.getElementById('balance').value = '';
     document.getElementById('risk').value = '';
+    document.getElementById('sl').value = '';
     document.getElementById('results').style.display = 'none';
   }
 
